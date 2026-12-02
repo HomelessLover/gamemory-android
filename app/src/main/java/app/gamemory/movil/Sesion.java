@@ -195,7 +195,6 @@ final class Sesion {
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setContentIntent(abrir(c, "/sesion-activa", 1))
                 .setDeleteIntent(difusion(c, BORRADA, id, 2));
-        if (Build.VERSION.SDK_INT >= 31) b.setSilent(true);  // v1.2: nunca suena (el canal ya es sin sonido)
         Bitmap cover = portada(c, d.optString("portada", ""));
         if (cover != null) b.setLargeIcon(cover);
         if (d.optBoolean("manual", false)) {
