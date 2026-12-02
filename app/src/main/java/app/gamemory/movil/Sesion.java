@@ -46,7 +46,11 @@ import java.util.Locale;
  */
 final class Sesion {
 
-    static final String CANAL = "sesion";
+    // v1.2: canal nuevo con importancia normal (sin sonido ni vibración) para que
+    // la sesión salga también en la pantalla de bloqueo; con IMPORTANCE_LOW
+    // Android la deja solo en la barra. El canal viejo («sesion») se borra.
+    static final String CANAL = "sesion_bloqueo";
+    static final String CANAL_VIEJO = "sesion";
     static final int ID = 4901;
     static final String PAUSAR = "app.gamemory.movil.PAUSAR";
     static final String SEGUIR = "app.gamemory.movil.SEGUIR";
@@ -126,12 +130,16 @@ final class Sesion {
     // ------------------------------------------------------------ la notificación
     static void canal(Context c) {
         NotificationManager nm = c.getSystemService(NotificationManager.class);
-        if (nm == null || nm.getNotificationChannel(CANAL) != null) return;
-        NotificationChannel ch = new NotificationChannel(CANAL, "Sesión activa", NotificationManager.IMPORTANCE_LOW);
-        ch.setDescription("El juego al que estás jugando, con su cronómetro, Pausa, Hito y Terminar.");
+        if (nm == null) return;
+        if (nm.getNotificationChannel(CANAL_VIEJO) != null) nm.deleteNotificationChannel(CANAL_VIEJO);
+        if (nm.getNotificationChannel(CANAL) != null) return;
+        NotificationChannel ch = new NotificationChannel(CANAL, "Sesión activa", NotificationManager.IMPORTANCE_DEFAULT);
+        ch.setDescription("El juego al que estás jugando, con su cronómetro, Pausa, Hito y Terminar. Sale también en la pantalla de bloqueo, sin sonido.");
         ch.setShowBadge(false);
         ch.enableVibration(false);
+        ch.enableLights(false);
         ch.setSound(null, null);
+        ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
         nm.createNotificationChannel(ch);
     }
 
@@ -187,6 +195,7 @@ final class Sesion {
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setContentIntent(abrir(c, "/sesion-activa", 1))
                 .setDeleteIntent(difusion(c, BORRADA, id, 2));
+        if (Build.VERSION.SDK_INT >= 31) b.setSilent(true);  // v1.2: nunca suena (el canal ya es sin sonido)
         Bitmap cover = portada(c, d.optString("portada", ""));
         if (cover != null) b.setLargeIcon(cover);
         if (d.optBoolean("manual", false)) {
